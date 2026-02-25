@@ -36,11 +36,6 @@ int main() {
 ```
 
 ### Compatibility Warning
-This project manipulates CPU registers and the stack pointer directly using **x86-64 assembly**. It is written strictly for the **Linux System V AMD64 ABI**. 
-
-It will **not** compile or run natively on:
-* ARM architecture
-* Windows
-* macOS
+This project manipulates CPU registers and the stack pointer directly using **x86-64 assembly**. It is written only for the **Linux System V AMD64 ABI**. May not work on other platforms.
 
 **To run this locally:** Please use a Linux x86-64 environment.
