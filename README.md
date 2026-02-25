@@ -8,7 +8,7 @@ Standard OS threads (`pthreads`) are heavy and require a system call to switch c
 To get around this and actually create *new* threads, I used x86-64 assembly to manually modify the stack pointer (`%rsp`) and trick the CPU's `ret` instruction into jumping to a C++ lambda. 
 
 ### What it does
-* **Custom Context Switch:** Wrote a routine in `switch.s` to save/restore callee-saved registers and swap the stack pointer in nanoseconds.
+* **Custom Context Switch:** Wrote a routine in `switch.s` to save/restore callee-saved registers and swap the stack pointer.
 * **No Memory Leaks:** Thread stacks are allocated on the heap, but managed with `std::unique_ptr<char[]>` for memory safety. 
 * **Modern C++ API:** Uses `std::function` and `std::move` semantics so you can just pass lambdas to the scheduler.
 
