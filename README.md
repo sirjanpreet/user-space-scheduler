@@ -1,15 +1,15 @@
 # C++ User-Space Thread Scheduler
 
-A custom green thread library / scheduler built from scratch in C++. I wanted to understand how concurrency actually works under the hood (like Go's goroutines), so I bypassed the OS and wrote the context switching manually.
+A custom green thread library / scheduler built from scratch in C++. I wanted to understand how concurrency actually works under the hood, so I bypassed the OS and wrote the context switching manually.
 
 ### Why I built this
-Standard OS threads (`pthreads`) are heavy and require a system call to switch contexts. I initially tried to build a user-space scheduler using C's `setjmp`/`longjmp`, but modern Linux `glibc` encrypts the instruction pointer (pointer mangling) for security. 
+Standard OS threads are heavy and require a system call to switch contexts. I initially tried to build a user-space scheduler using C's `setjmp`/`longjmp`, but modern Linux `glibc` encrypts the instruction pointer (pointer mangling) for security. 
 
 To get around this and actually create *new* threads, I used x86-64 assembly to manually modify the stack pointer (`%rsp`) and trick the CPU's `ret` instruction into jumping to a C++ lambda. 
 
 ### What it does
 * **Custom Context Switch:** Wrote a routine in `switch.s` to save/restore callee-saved registers and swap the stack pointer.
-* **No Memory Leaks:** Thread stacks are allocated on the heap, but managed with `std::unique_ptr<char[]>` for memory safety. 
+* **No Memory Leaks:** Thread stacks are allocated on the heap and managed with `std::unique_ptr<char[]>` for memory safety. 
 * **Modern C++ API:** Uses `std::function` and `std::move` semantics so you can just pass lambdas to the scheduler.
 
 ### Usage Example
