@@ -39,8 +39,8 @@ int main() {
 This project manipulates CPU registers and the stack pointer directly using **x86-64 assembly**. It is written strictly for the **Linux System V AMD64 ABI**. 
 
 It will **not** compile or run natively on:
-* ARM architecture (e.g., Apple Silicon M1/M2/M3 chips)
-* Windows (different calling convention)
-* macOS (different ABI / assembler directives)
+* ARM architecture
+* Windows
+* macOS
 
-**To run this locally:** Please use a Linux x86-64 environment (like WSL2 on Windows, a Docker container, or a Linux VM).
+**To run this locally:** Please use a Linux x86-64 environment.
