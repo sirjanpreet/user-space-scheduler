@@ -1,3 +1,4 @@
+#include <atomic>
 #include <chrono>
 #include <iostream>
 #include <memory>
@@ -43,22 +44,25 @@ int main() {
         for (auto& h : hs) h.join();
         std::cout << "  counter = " << *counter << " (expected 8000)\n";
 
-        // (2) semaphore as a concurrency limiter
+        // (2) semaphore capping concurrency at 2 (atomics, since these fibers
+        // may run on different workers at the same time)
         auto sem = std::make_shared<GreenSemaphore>(2);
-        auto running = std::make_shared<int>(0);
-        auto peak = std::make_shared<int>(0);
+        auto running = std::make_shared<std::atomic<int>>(0);
+        auto peak = std::make_shared<std::atomic<int>>(0);
         std::vector<ThreadHandle> gated;
         for (int i = 0; i < 6; ++i) {
             gated.push_back(Scheduler::spawn([sem, running, peak] {
                 sem->acquire();
-                if (++*running > *peak) *peak = *running;
-                Scheduler::yield();
-                --*running;
+                int now = running->fetch_add(1) + 1;
+                int seen = peak->load();
+                while (now > seen && !peak->compare_exchange_weak(seen, now)) {}
+                Scheduler::sleep_for(std::chrono::milliseconds(5));
+                running->fetch_sub(1);
                 sem->release();
             }));
         }
         for (auto& h : gated) h.join();
-        std::cout << "  semaphore peak concurrency = " << *peak << " (<= 2)\n";
+        std::cout << "  semaphore peak concurrency = " << peak->load() << " (== 2)\n";
 
         // (5) channel producer / consumer
         auto ch = std::make_shared<Channel<int>>(4);
